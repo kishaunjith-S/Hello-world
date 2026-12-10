@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -13,6 +13,8 @@ import { NameApiService } from '../name-api.service';
   styleUrl: './add-name.component.css'
 })
 export class AddNameComponent {
+  @Output() added = new EventEmitter<void>();
+
   shortName = '';
   fullName = '';
   successMessage: string | null = null;
@@ -41,6 +43,7 @@ export class AddNameComponent {
         this.shortName = '';
         this.fullName = '';
         this.loading = false;
+        this.added.emit();
       },
       error: (error: HttpErrorResponse) => {
         this.errorMessage =

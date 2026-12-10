@@ -17,4 +17,12 @@ export class NameApiService {
   add(request: NameMappingRequest): Observable<NameMappingResponse> {
     return this.http.post<NameMappingResponse>(this.baseUrl, request);
   }
+
+  list(): Observable<NameMappingResponse[]> {
+    return this.http.get<NameMappingResponse[]>(this.baseUrl);
+  }
+
+  delete(shortName: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${encodeURIComponent(shortName)}`);
+  }
 }

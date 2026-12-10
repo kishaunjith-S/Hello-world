@@ -6,6 +6,8 @@
 
   <div class="panels">
     <app-search></app-search>
-    <app-add-name></app-add-name>
+    <app-add-name (added)="nameList.refresh()"></app-add-name>
   </div>
+
+  <app-name-list #nameList></app-name-list>
 </main>

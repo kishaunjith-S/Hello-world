@@ -48,6 +48,22 @@ describe('AddNameComponent', () => {
     expect(component.fullName).toBe('');
   });
 
+  it('emits "added" after a successful add', () => {
+    const fixture = TestBed.createComponent(AddNameComponent);
+    const component = fixture.componentInstance;
+    const addedSpy = jasmine.createSpy('added');
+    component.added.subscribe(addedSpy);
+
+    component.shortName = 'Navei';
+    component.fullName = 'Naveijith Indrajith';
+    component.addName();
+
+    const req = httpMock.expectOne('http://localhost:8080/api/names');
+    req.flush({ shortName: 'Navei', fullName: 'Naveijith Indrajith' });
+
+    expect(addedSpy).toHaveBeenCalled();
+  });
+
   it('shows a conflict message on a 409 response', () => {
     const fixture = TestBed.createComponent(AddNameComponent);
     const component = fixture.componentInstance;

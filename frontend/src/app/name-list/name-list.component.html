@@ -1,0 +1,40 @@
+<section class="card wide">
+  <div class="header-row">
+    <h2>All Names</h2>
+    <button type="button" class="refresh" (click)="refresh()" [disabled]="loading">
+      {{ loading ? 'Loading...' : 'Refresh' }}
+    </button>
+  </div>
+
+  <p class="result error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <p class="hint" *ngIf="!loading && mappings.length === 0 && !errorMessage">
+    No names added yet.
+  </p>
+
+  <table *ngIf="mappings.length > 0">
+    <thead>
+      <tr>
+        <th>Short Name</th>
+        <th>Full Name</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let mapping of mappings">
+        <td>{{ mapping.shortName }}</td>
+        <td>{{ mapping.fullName }}</td>
+        <td>
+          <button
+            type="button"
+            class="delete"
+            (click)="remove(mapping.shortName)"
+            [disabled]="deletingShortName === mapping.shortName"
+          >
+            {{ deletingShortName === mapping.shortName ? 'Deleting...' : 'Delete' }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
