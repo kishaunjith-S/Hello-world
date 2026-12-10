@@ -1,0 +1,18 @@
+<section class="card">
+  <h2>Search</h2>
+  <p class="hint">Enter a short name to look up its full name.</p>
+
+  <form class="form-row" (ngSubmit)="search()">
+    <input
+      type="text"
+      name="shortName"
+      placeholder="e.g. Kishaun"
+      [(ngModel)]="shortName"
+      [disabled]="loading"
+    />
+    <button type="submit" [disabled]="loading">{{ loading ? 'Searching...' : 'Search' }}</button>
+  </form>
+
+  <p class="result success" *ngIf="fullName">{{ fullName }}</p>
+  <p class="result error" *ngIf="errorMessage">{{ errorMessage }}</p>
+</section>

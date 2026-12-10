@@ -1,0 +1,29 @@
+<section class="card">
+  <h2>Add Name</h2>
+  <p class="hint">Enter a short name and its full name to add it to the repository.</p>
+
+  <form (ngSubmit)="addName()">
+    <div class="form-row">
+      <input
+        type="text"
+        name="shortName"
+        placeholder="Short name (e.g. Navei)"
+        [(ngModel)]="shortName"
+        [disabled]="loading"
+      />
+    </div>
+    <div class="form-row">
+      <input
+        type="text"
+        name="fullName"
+        placeholder="Full name (e.g. Naveijith Indrajith)"
+        [(ngModel)]="fullName"
+        [disabled]="loading"
+      />
+    </div>
+    <button type="submit" [disabled]="loading">{{ loading ? 'Adding...' : 'Add' }}</button>
+  </form>
+
+  <p class="result success" *ngIf="successMessage">{{ successMessage }}</p>
+  <p class="result error" *ngIf="errorMessage">{{ errorMessage }}</p>
+</section>
