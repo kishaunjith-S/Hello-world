@@ -1,5 +1,6 @@
 package com.example.helloworld;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -11,6 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -61,5 +63,36 @@ class NameMappingServiceTest {
 
         assertThatThrownBy(() -> nameMappingService.addMapping("Kishaun", "Someone Else"))
                 .isInstanceOf(DuplicateNameException.class);
+    }
+
+    @Test
+    void findAllReturnsMappingsInShortNameOrder() {
+        List<NameMapping> mappings = List.of(
+                new NameMapping("Kishaun", "Kishaunjith Senthiljith"),
+                new NameMapping("Navei", "Naveijith Indrajith"));
+        when(nameMappingRepository.findAllByOrderByShortNameAsc()).thenReturn(mappings);
+
+        assertThat(nameMappingService.findAll()).isEqualTo(mappings);
+    }
+
+    @Test
+    void deleteByShortNameRemovesExistingMappingAndReturnsTrue() {
+        NameMapping existing = new NameMapping("Kishaun", "Kishaunjith Senthiljith");
+        when(nameMappingRepository.findByShortNameIgnoreCase("Kishaun")).thenReturn(Optional.of(existing));
+
+        boolean deleted = nameMappingService.deleteByShortName("Kishaun");
+
+        assertThat(deleted).isTrue();
+        verify(nameMappingRepository).delete(existing);
+    }
+
+    @Test
+    void deleteByShortNameReturnsFalseWhenNoMappingExists() {
+        when(nameMappingRepository.findByShortNameIgnoreCase("Unknown")).thenReturn(Optional.empty());
+
+        boolean deleted = nameMappingService.deleteByShortName("Unknown");
+
+        assertThat(deleted).isFalse();
+        verify(nameMappingRepository, never()).delete(org.mockito.ArgumentMatchers.any());
     }
 }

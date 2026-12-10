@@ -1,7 +1,10 @@
 package com.example.helloworld;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +21,13 @@ public class NameController {
 
     public NameController(NameMappingService nameMappingService) {
         this.nameMappingService = nameMappingService;
+    }
+
+    @GetMapping
+    public List<NameMappingResponse> listAll() {
+        return nameMappingService.findAll().stream()
+                .map(mapping -> new NameMappingResponse(mapping.getShortName(), mapping.getFullName()))
+                .toList();
     }
 
     @GetMapping("/{shortName}")
@@ -37,5 +47,11 @@ public class NameController {
         NameMapping saved = nameMappingService.addMapping(request.shortName().trim(), request.fullName().trim());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new NameMappingResponse(saved.getShortName(), saved.getFullName()));
+    }
+
+    @DeleteMapping("/{shortName}")
+    public ResponseEntity<Void> delete(@PathVariable String shortName) {
+        boolean deleted = nameMappingService.deleteByShortName(shortName);
+        return deleted ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }

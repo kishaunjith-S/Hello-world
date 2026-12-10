@@ -1,5 +1,6 @@
 package com.example.helloworld;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -73,5 +75,34 @@ class NameControllerWebTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"shortName\":\"Kishaun\",\"fullName\":\"Someone Else\"}"))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void listAllReturnsAllMappings() throws Exception {
+        when(nameMappingService.findAll()).thenReturn(List.of(
+                new NameMapping("Kishaun", "Kishaunjith Senthiljith"),
+                new NameMapping("Navei", "Naveijith Indrajith")));
+
+        mockMvc.perform(get("/api/names"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].shortName").value("Kishaun"))
+                .andExpect(jsonPath("$[1].shortName").value("Navei"));
+    }
+
+    @Test
+    void deleteReturnsNoContentWhenMappingExisted() throws Exception {
+        when(nameMappingService.deleteByShortName("Kishaun")).thenReturn(true);
+
+        mockMvc.perform(delete("/api/names/Kishaun"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deleteReturnsNotFoundWhenMappingDidNotExist() throws Exception {
+        when(nameMappingService.deleteByShortName("Unknown")).thenReturn(false);
+
+        mockMvc.perform(delete("/api/names/Unknown"))
+                .andExpect(status().isNotFound());
     }
 }
