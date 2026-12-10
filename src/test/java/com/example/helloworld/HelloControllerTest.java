@@ -3,18 +3,25 @@ package com.example.helloworld;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class HelloControllerTest {
 
-    private final HelloController controller = new HelloController();
+    private final GreetingService greetingService = mock(GreetingService.class);
+    private final HelloController controller = new HelloController(greetingService);
 
     @Test
-    void returnsDefaultGreetingWhenNoNameGiven() {
-        assertThat(controller.hello("World")).isEqualTo("Hello, World!");
+    void returnsResolvedFullNameWhenMappingExists() {
+        when(greetingService.resolveName("Kishaun")).thenReturn("Kishaunjith Senthiljith");
+
+        assertThat(controller.hello("Kishaun")).isEqualTo("Hello, Kishaunjith Senthiljith!");
     }
 
     @Test
-    void returnsGreetingForGivenName() {
-        assertThat(controller.hello("Kishaun")).isEqualTo("Hello, Kishaun!");
+    void returnsRawNameWhenNoMappingExists() {
+        when(greetingService.resolveName("World")).thenReturn("World");
+
+        assertThat(controller.hello("World")).isEqualTo("Hello, World!");
     }
 }
